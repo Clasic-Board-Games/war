@@ -1,0 +1,18 @@
+{
+  "name": "warcrown",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Warcrown: the classic card game of War online for family play, with Classic, Battle Royale and Blitz modes",
+  "workspaces": ["packages/rules", "packages/server", "packages/launcher-mock", "packages/client"],
+  "scripts": {
+    "build": "npm run build -w @war/rules && npm run build -w @war/server && npm run build -w @war/launcher-mock && npm run build -w @war/client",
+    "test": "npm test -w @war/rules && npm test -w @war/server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "npm run build -w @war/rules && concurrently -n launcher,server,client -c blue,green,magenta \"npm run dev -w @war/launcher-mock\" \"npm run dev -w @war/server\" \"npm run dev -w @war/client\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": { "node": ">=20" }
+}
