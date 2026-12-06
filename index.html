@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>War</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="table">
+      <header>
+        <p class="eyebrow">Classic card game</p>
+        <h1>War</h1>
+        <p id="status" aria-live="polite">Ready for battle?</p>
+      </header>
+      <section class="players" aria-label="Game board">
+        <article class="player">
+          <h2>You <span id="you-count">26 cards</span></h2>
+          <div class="card-slot" id="you-card" aria-label="Your card"></div>
+        </article>
+        <div class="versus">VS</div>
+        <article class="player opponent">
+          <h2>Computer <span id="computer-count">26 cards</span></h2>
+          <div class="card-slot" id="computer-card" aria-label="Computer card"></div>
+        </article>
+      </section>
+      <div class="controls">
+        <button id="battle" type="button">Battle</button>
+        <button id="new-game" class="secondary" type="button">New game</button>
+      </div>
+      <p class="rules">Each battle reveals one card. Ties trigger a war: three cards go down, then one goes up.</p>
+    </main>
+    <script type="module" src="ui.js"></script>
+  </body>
+</html>

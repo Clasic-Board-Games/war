@@ -1,0 +1,26 @@
+:root {
+  color: #f7f4ed;
+  background: #16251f;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; }
+.table { width: min(760px, 100%); padding: clamp(1.5rem, 5vw, 3.5rem); text-align: center; background: #214437; border: 1px solid #3c6d57; border-radius: 24px; box-shadow: 0 24px 70px #09110d80; }
+.eyebrow { margin: 0; color: #a6d7b8; text-transform: uppercase; letter-spacing: .16em; font-size: .75rem; }
+h1 { margin: 0; font: 700 clamp(3rem, 10vw, 5.5rem)/1 Georgia, serif; }
+#status { min-height: 1.5em; margin: .75rem 0 2rem; color: #c9e6d1; }
+.players { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; }
+h2 { margin: 0 0 .75rem; font-size: 1rem; }
+h2 span { display: block; color: #a6d7b8; font-size: .8rem; font-weight: 400; }
+.versus { color: #f0c674; font: 700 1.3rem Georgia, serif; }
+.card-slot { display: grid; place-items: center; height: 190px; border: 2px dashed #6e9b80; border-radius: 12px; }
+.card { width: 108px; aspect-ratio: 2.5/3.5; display: grid; place-items: center; border-radius: 9px; background: #fffdf8; color: #24352b; box-shadow: 0 8px 18px #09110d55; font: 700 2.2rem Georgia, serif; }
+.card.red { color: #b33a3a; }
+.card.back { background: repeating-linear-gradient(45deg, #bc4848, #bc4848 7px, #f8d6bf 7px, #f8d6bf 10px); border: 7px solid #fffdf8; }
+.controls { display: flex; justify-content: center; gap: .75rem; margin-top: 2rem; }
+button { cursor: pointer; border: 0; border-radius: 999px; padding: .75rem 1.5rem; background: #f0c674; color: #24352b; font: inherit; font-weight: 700; }
+button:hover { filter: brightness(1.08); }
+button:disabled { cursor: not-allowed; opacity: .5; }
+button.secondary { background: transparent; color: #f7f4ed; border: 1px solid #6e9b80; }
+.rules { margin: 1.5rem 0 0; color: #a6d7b8; font-size: .85rem; }
+@media (max-width: 520px) { .players { gap: .5rem; } .card-slot { height: 150px; } .card { width: 82px; font-size: 1.7rem; } }
