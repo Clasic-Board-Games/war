@@ -192,7 +192,6 @@ body.playing header { display: none; }
 .blog b { color: #fff; } .blog em { font-style: normal; color: var(--gold); font-weight: 700; }
 .row2 { display: flex; gap: 6px; margin-top: auto; }
 .row2 button { flex: 1; padding: 0 6px; }
-#micBtn.on { background: #2e9b5b !important; color: #fff; border-color: #2e9b5b !important; }
 #talk { display: none; flex-direction: column; gap: 8px; min-height: 0; color: var(--ink); }
 #talk button { color: var(--ink) !important; background: var(--card) !important; border-color: var(--line) !important; }
 #talk button.pri, .tabs button.on { background: var(--night) !important; color: #fff !important; }
