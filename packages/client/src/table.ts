@@ -6,6 +6,7 @@ import { $, $$, ask, closeModal, esc, toast } from './ui.js';
 import { voice } from './voice.js';
 import { AvDock } from './av-dock.js';
 import { bridge } from './launcher-bridge.js';
+import { cardBack, gameLook, onLooksChange, shade, styleTag, tableTheme, wantLooks } from './cosmetics.js';
 
 let room: Room | null = null;
 let T: TableInfo | null = null;
@@ -261,7 +262,25 @@ function renderRail(v: GameView) {
   put('#tally', `<span>Flips <b>${v.flips}</b></span><span>Wars <b>${v.wars}</b></span>`);
 }
 
+// Each player's deck in their Warcrown deck (or their table card back) from the launcher Locker.
+function applyBacks() {
+  if (!T) return;
+  tableTheme(T.seats.find(s => s.host && !s.bot)?.id, (t, felt) => `#felt { background: ${felt}; box-shadow: inset 0 0 0 16px ${t.rim}, inset 0 0 0 19px ${shade(t.rim, 0.25)}, inset 0 0 90px rgba(0,0,0,.45), 0 50px 60px rgba(0,0,0,.5); } .feltmark { fill: ${t.accent}; }`);
+  const ids = T.seats.map(s => (s.bot ? undefined : s.id));
+  wantLooks(ids);
+  const css = ids.map((id, i) => {
+    const deck = gameLook(id)?.a as string[] | undefined;
+    const sel = `.deck[data-seat="${i}"] .lay, .cd[data-s="${i}"] .bk`;
+    if (deck) return `${sel} { background: ${deck[0]} repeating-linear-gradient(45deg, transparent 0 6px, rgba(255,255,255,.08) 6px 7px); border-color: ${deck[1]}; box-shadow: 0 1px 0 ${shade(deck[0], -0.5)}; } ${sel} svg * { fill: ${deck[1]}; }`;
+    const back = cardBack(id);
+    return back ? `${sel} { background: url("${back.url}") center / 100% 100%; border-color: #fff; } ${sel} svg { display: none; }` : '';
+  }).join('\n');
+  styleTag('wcBacks', css || null);
+}
+onLooksChange(() => applyBacks());
+
 function renderDecks(v: GameView) {
+  applyBacks();
   const S = spots(v), cols = colors();
   put('#decks', v.players.map((p, i) => {
     const n = shownCount(v, i), L = Math.min(12, Math.ceil(n / 4)), [x, y] = S[i].deck;
@@ -289,7 +308,7 @@ function renderPile(v: GameView) {
     let style = `left:${x}px;top:${y}px;--fx:${g.deck[0] - x}px;--fy:${g.deck[1] - y}px;--mid:${c.up ? '100deg' : '180deg'};--end:${c.up ? '0deg' : '180deg'};--dl:${(seatFresh * 0.14 + (c.up && seatFresh ? 0.08 : 0)).toFixed(2)}s;--z:${(idx * 0.8 + 1).toFixed(1)}px;`;
     if (anim.phase === 'collect' && anim.winner !== null) { const d = S[anim.winner].deck; style += `left:${d[0]}px;top:${d[1]}px;opacity:.1;`; }
     const win = (anim.phase === 'show' || anim.phase === 'collect') && c.up && c.round === R && c.seat === anim.winner;
-    return `<div class="cd${fresh ? ' fly' : ''}${win ? ' win' : ''}" style="${style}">${c.card ? faceHtml(c.card) : '<div class="fc"></div>'}<div class="bk">${CROWN}</div></div>`;
+    return `<div class="cd${fresh ? ' fly' : ''}${win ? ' win' : ''}" data-s="${c.seat}" style="${style}">${c.card ? faceHtml(c.card) : '<div class="fc"></div>'}<div class="bk">${CROWN}</div></div>`;
   }).join('');
   // Rebuilding the cards restarts their animation, so only touch the DOM when the set or the phase changed.
   const key = `${anim.n}|${anim.phase}|${anim.cards.length}|${anim.winner}|${you()}|${v.players.length}`;
