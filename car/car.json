@@ -1,0 +1,11 @@
+{
+  "id": "warcrown",
+  "name": "Warcrown",
+  "blurb": "Everyone flips. Highest card takes them all, and a tie means WAR!",
+  "color": "#ffc83d",
+  "icon": "icon.svg",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "bots": true,
+  "minutes": 10
+}
