@@ -7,6 +7,7 @@ import { voice } from './voice.js';
 import { AvDock } from './av-dock.js';
 import { bridge } from './launcher-bridge.js';
 import { cardBack, gameLook, onLooksChange, shade, styleTag, tableTheme, wantLooks } from './cosmetics.js';
+import { rankDelta, rankTag } from './rank-badge.js';
 
 let room: Room | null = null;
 let T: TableInfo | null = null;
@@ -256,7 +257,7 @@ function renderRail(v: GameView) {
     const s = T!.seats[i], n = shownCount(v, i);
     const status = p.out ? 'Out of cards' : over ? '' : s && !s.bot && (!s.connected || s.autopilot) ? (s.autopilot ? 'Bot flipping' : 'Reconnecting…') : v.part.includes(i) ? (p.ready ? 'Flipped' : p.auto ? 'Auto-flip' : 'Ready to flip') : '';
     return `<div class="pl${anim.winner === i ? ' won' : ''}${p.out ? ' out' : ''}" style="--pc:${cols[i]}">
-      <div class="top"><b title="${esc(p.name)}">${esc(i === you() ? 'You' : p.name)}${p.bot ? ' · bot' : ''}</b><span class="n">${n}</span></div>
+      <div class="top"><b title="${esc(p.name)}">${rankTag(p.bot ? null : T!.seats[i]?.id)}${esc(i === you() ? 'You' : p.name)}${p.bot ? ' · bot' : ''}</b><span class="n">${n}</span></div>
       <small class="${p.ready && !over ? 'go' : ''}">${esc(status)}</small><div class="bar"><i style="width:${Math.round((100 * n) / total)}%"></i></div></div>`;
   }).join(''));
   put('#tally', `<span>Flips <b>${v.flips}</b></span><span>Wars <b>${v.wars}</b></span>`);
@@ -395,7 +396,7 @@ function renderWaiting() {
   const invited = bridge.invited(t.roomId, t.seats.map(s => s.id)).filter(i => i.status !== 'declined').length;
   const host = t.seats[t.you ?? -1]?.host;
   $('#wTitle').textContent = `${t.settings.name}: waiting for players`;
-  put('#wSeats', t.seats.map((s, i) => `<div class="seatrow"><span class="lb-who"><span class="dot ${s.connected ? '' : 'off'}"></span>${s.bot ? '' : bridge.avatarImg(s.id, s.name)}${esc(s.name)}${s.bot ? ' <span class="note">bot</span>' : ''}${s.host ? ' <span class="tag">host</span>' : ''}</span>${host && s.bot ? `<button class="pm" data-rm="${i}">Remove</button>` : ''}</div>`).join('') +
+  put('#wSeats', t.seats.map((s, i) => `<div class="seatrow"><span class="lb-who"><span class="dot ${s.connected ? '' : 'off'}"></span>${s.bot ? '' : bridge.avatarImg(s.id, s.name) + rankTag(s.id)}${esc(s.name)}${s.bot ? ' <span class="note">bot</span>' : ''}${s.host ? ' <span class="tag">host</span>' : ''}</span>${host && s.bot ? `<button class="pm" data-rm="${i}">Remove</button>` : ''}</div>`).join('') +
     bridge.invitedHtml(t.roomId, t.seats.map(s => s.id)) +
     Array.from({ length: Math.max(0, t.settings.players - t.seats.length - invited) }, () => '<div class="seatrow note">Empty seat: a bot fills it when the cards are dealt</div>').join(''));
   $('#wRules').innerHTML = t.summary.map(x => `<li>${esc(x)}</li>`).join('');
@@ -403,7 +404,7 @@ function renderWaiting() {
   put('#wInvite', t.spectator ? '' : bridge.inviteButtonHtml('Invite friends'));
   $('#wNote').textContent = host ? 'Family members can join from the lobby. Deal now and bots fill the empty seats.' : t.spectator ? 'You will watch once the host deals.' : 'Waiting for the host to deal the cards.';
   const lad = t.ladder ? MODES[t.ladder as keyof typeof MODES]?.label : null;
-  $('#wRank').textContent = lad ? `Ranked on the ${lad} ladder. Ratings move when two or more people play.` : 'Casual game: ratings do not change.';
+  $('#wRank').textContent = lad ? `Ranked on the ${lad} ladder. Ranks move when two or more people play.` : 'Casual game: ranks do not change.';
 }
 
 /* ------------------------------------------------------------------ results */
@@ -416,16 +417,16 @@ function showResult(update = false) {
   const cols = colors();
   const order = [...v.final].sort((a, b) => a.place - b.place);
   const mine = order.find(f => f.seat === T!.you);
-  const delta = (seat: number) => { const pid = result.seats.find((s: any) => s.seat === seat)?.playerId; const r = ratings?.ratings?.find((x: any) => x.playerId === pid); return r ? r.after - r.before : null; };
+  const delta = (seat: number) => { const pid = result.seats.find((s: any) => s.seat === seat)?.playerId; const r = ratings?.ratings?.find((x: any) => x.playerId === pid); return rankDelta(r); };
   const ord = ['', '1st', '2nd', '3rd', '4th'];
   const draw = order.filter(f => f.place === 1).length > 1;
   const title = draw ? 'Draw!' : T.spectator ? `${esc(v.players[order[0].seat].name)} wins` : mine?.place === 1 ? 'Victory!' : `You finished ${ord[mine?.place ?? 0] ?? ''}`;
-  const note = T.spectator ? 'You watched as a spectator, so your record does not change.' : result.ranked ? (!ratings ? 'Sending the result to your launcher…' : ratings.ratings?.length ? 'Ratings updated by your launcher.' : (result.seats.filter((x: any) => !x.bot).length < 2 ? 'Saved as a win or loss. Ratings only move when two or more people play.' : 'Saved by your launcher.')) : 'Casual game: wins and losses count, ratings do not change.';
-  const head = `<tr><th>Player</th><th class="num">Cards</th><th class="num">Battles won</th><th class="num">Wars won</th>${result.ranked ? '<th class="num">Rating</th>' : ''}</tr>`;
+  const note = T.spectator ? 'You watched as a spectator, so your record does not change.' : result.ranked ? (!ratings ? 'Sending the result to your launcher…' : ratings.ratings?.length ? 'Ranks updated by your launcher.' : (result.seats.filter((x: any) => !x.bot).length < 2 ? 'Saved as a win or loss. Ranks only move when two or more people play.' : 'Saved by your launcher.')) : 'Casual game: wins and losses count, ranks do not change.';
+  const head = `<tr><th>Player</th><th class="num">Cards</th><th class="num">Battles won</th><th class="num">Wars won</th>${result.ranked ? '<th class="num">Rank</th>' : ''}</tr>`;
   const rows = order.map(f => {
     const p = v.players[f.seat], d = delta(f.seat);
     const rate = result.ranked ? `<td class="num ${d === null ? '' : d >= 0 ? 'pos' : 'neg'}">${d === null ? '' : (d >= 0 ? '+' : '') + d}</td>` : '';
-    return `<tr class="${f.seat === T!.you ? 'me' : ''}"><td><span class="sw" style="background:${cols[f.seat]}"></span>${f.place}. ${esc(f.seat === T!.you ? 'You' : p.name)}${p.bot ? ' <span class="note">bot</span>' : ''}</td><td class="num"><b>${f.cards}</b></td><td class="num">${p.battlesWon}</td><td class="num">${p.warsWon}</td>${rate}</tr>`;
+    return `<tr class="${f.seat === T!.you ? 'me' : ''}"><td><span class="sw" style="background:${cols[f.seat]}"></span>${f.place}. ${rankTag(p.bot ? null : T!.seats[f.seat]?.id)}${esc(f.seat === T!.you ? 'You' : p.name)}${p.bot ? ' <span class="note">bot</span>' : ''}</td><td class="num"><b>${f.cards}</b></td><td class="num">${p.battlesWon}</td><td class="num">${p.warsWon}</td>${rate}</tr>`;
   }).join('');
   const host = T.seats[T.you ?? -1]?.host;
   void ask(title, `<p>${esc((v.phase as any).reason ?? result.endReason)}. ${plural(v.flips, 'flip')}, ${plural(v.wars, 'war')}, biggest haul ${v.biggestHaul} cards.</p><div class="scroll"><table class="res">${head}${rows}</table></div><p class="note">${note}</p>
